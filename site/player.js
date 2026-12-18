@@ -1,6 +1,6 @@
 // Plays a Videotape tape in the page, the way TapePlayer does on macOS: it rests on a state's key, maps a click to the
-// hotspot drawn there, and plays that move's clip. Back plays the last move reversed. Switching the story keeps the
-// state, since both stories film the same screenplay.
+// hotspot drawn there, and plays that move's clip. Back plays the last move reversed. Switching the story or the render
+// engine keeps the state, since every tape films the same screenplay.
 
 const root = document.querySelector("#player");
 const screen = root.querySelector(".screen");
@@ -17,18 +17,21 @@ const options = typing.querySelector("datalist");
 const stateName = root.querySelector(".state-name");
 const words = root.querySelector(".words");
 
+const FOLDERS = { video: "contrail", set: "contrail-sets" };
 const tapes = {};
+let engine = "video";
 let story = "terminal";
 let state = null;
 let history = [];
 let busy = false;
 
 async function tape(name) {
-	tapes[name] ??= fetch(`media/contrail/${name}/tape.json`).then((response) => response.json());
-	return tapes[name];
+	const id = `${FOLDERS[engine]}/${name}`;
+	tapes[id] ??= fetch(`media/${id}/tape.json`).then((response) => response.json());
+	return tapes[id];
 }
 
-const url = (path) => `media/contrail/${story}/${path}`;
+const url = (path) => `media/${FOLDERS[engine]}/${story}/${path}`;
 
 function play(path) {
 	return new Promise((resolve) => {
@@ -115,18 +118,22 @@ showHotspots.onclick = () => {
 	screen.classList.toggle("show-hotspots", on);
 };
 
-for (const button of root.querySelectorAll("[data-story]")) {
-	button.onclick = async () => {
-		if (busy || button.dataset.story === story) return;
-		story = button.dataset.story;
-		for (const other of root.querySelectorAll("[data-story]")) {
-			other.setAttribute("aria-pressed", String(other === button));
-		}
-		root.dataset.story = story;
-		if (state) await rest(state);
-		else key.src = url("keys/home.webp");
-	};
+function choice(attribute, set) {
+	for (const button of root.querySelectorAll(`[data-${attribute}]`)) {
+		button.onclick = async () => {
+			if (busy || !set(button.dataset[attribute])) return;
+			for (const other of root.querySelectorAll(`[data-${attribute}]`)) {
+				other.setAttribute("aria-pressed", String(other === button));
+			}
+			root.dataset[attribute] = button.dataset[attribute];
+			if (state) await rest(state);
+			else key.src = url("keys/home.webp");
+		};
+	}
 }
+
+choice("story", (value) => value !== story && (story = value));
+choice("engine", (value) => value !== engine && (engine = value));
 
 // Typing picks one of the search's options by its words, its city, or its code, as the platform's text sheet does.
 typing.onsubmit = async (event) => {

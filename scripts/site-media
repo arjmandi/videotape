@@ -2,7 +2,8 @@
 """Encode the clips and stills the website shows, from rendered tapes, into site/media.
 
     scripts/site-media --contrail examples/contrail/tapes --surf-shop path/to/surf_shop --demo videotape-demo.mp4 \\
-        [--zip site-media.zip]
+        --sets path/to/tapes-full [--zip site-media.zip]
+    scripts/site-media --update --sets path/to/tapes-full --demo videotape-demo.mp4 [--zip site-media.zip]
 
 Tapes are not in the repository, so the site's media is not either. This script makes it from:
 
@@ -11,6 +12,10 @@ Tapes are not in the repository, so the site's media is not either. This script 
 - --surf-shop: prototype 1's examples/surf_shop, holding tape/ (Wan 2.2 TI2V-5B) and tape-wan3/ (Wan 3.0), from the
   prototype-1 release's surf-shop-tapes.zip.
 - --demo: the paper's supplementary video.
+- --sets: the set engine's tapes, holding terminal/ and posters/, filmed from the 3D sets a coding agent wrote.
+
+--update keeps what is already in site/media, for example unpacked from the current site-media.zip, and rebuilds
+only the parts whose sources are given.
 
 Every key becomes WebP, and every move becomes H.264 with no sound, plus a reversed copy that the page's Back button
 plays. Each story's tape.json is rewritten with the new paths. --zip packs site/media into the zip that the Pages
@@ -60,10 +65,10 @@ def poster(source: Path, target: Path, at: float) -> None:
     run("ffmpeg", "-y", "-ss", str(at), "-i", source, "-frames:v", "1", "-q:v", "3", target)
 
 
-def story(tape: Path, name: str, jobs: list) -> None:
+def story(tape: Path, name: str, jobs: list, folder: str = "contrail") -> None:
     """Queue one story's keys and moves, and write the tape.json the page's player reads."""
     source = json.loads((tape / "tape.json").read_text())
-    out = OUT / "contrail" / name
+    out = OUT / folder / name
     scenes = {}
     for state, scene in source["scenes"].items():
         key = f"keys/{Path(scene['key']).stem}.webp"
@@ -80,44 +85,60 @@ def story(tape: Path, name: str, jobs: list) -> None:
     made = source["made"]
     out.mkdir(parents=True, exist_ok=True)
     (out / "tape.json").write_text(json.dumps({
-        "size": source["size"], "fps": source["fps"], "label": made["label"], "model": made["model"]["name"],
+        "size": source["size"], "fps": source["fps"], "label": made["label"],
+        "model": made["model"]["name"] if "model" in made else made.get("renderer", made.get("engine")),
         "opening": moves.pop("opening"), "scenes": scenes, "moves": moves,
     }, indent=1))
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--contrail", type=Path, required=True)
-    parser.add_argument("--surf-shop", type=Path, required=True)
-    parser.add_argument("--demo", type=Path, required=True)
-    parser.add_argument("--zip", type=Path)
-    args = parser.parse_args()
-
-    shutil.rmtree(OUT, ignore_errors=True)
-    jobs: list = []
+def contrail(tapes: Path, jobs: list) -> None:
+    """Queue the video engine's two tapes and the tests' keys and clips."""
     for name in STORIES:
-        story(args.contrail / name, name, jobs)
-
+        story(tapes / name, name, jobs)
     for model in MODELS:
         for name in STORIES:
-            keys = args.contrail / "screen-test" / model / name / "keys"
+            keys = tapes / "screen-test" / model / name / "keys"
             for key in SCREEN_TEST_KEYS:
                 jobs.append((still, keys / f"{key}.png", OUT / "screen-test" / model / name / f"{key}.webp"))
     for way in ("pinned", "rehearse"):
         for name in STORIES:
-            move = args.contrail / "moves-test" / way / name / "moves" / f"{MOVES_TEST_MOVE}.mp4"
+            move = tapes / "moves-test" / way / name / "moves" / f"{MOVES_TEST_MOVE}.mp4"
             jobs.append((clip, move, OUT / "moves-test" / way / f"{name}.mp4"))
     for way in ("seed", "from-key"):
         for key in VARIANT_KEYS:
-            source = args.contrail / "variants-test" / way / "results" / "keys" / f"{key}.png"
+            source = tapes / "variants-test" / way / "results" / "keys" / f"{key}.png"
             jobs.append((still, source, OUT / "variants-test" / way / f"{key}.webp"))
-    for folder, model in SURF_TAPES.items():
-        for move in SURF_MOVES:
-            source = args.surf_shop / folder / "moves" / f"{move}.mp4"
-            jobs.append((clip, source, OUT / "surf-shop" / model / f"{move}.mp4"))
 
-    jobs.append((lambda s, t: clip(s, t, crf=26), args.demo, OUT / "demo.mp4"))
-    jobs.append((lambda s, t: poster(s, t, 1.0), args.demo, OUT / "demo.jpg"))
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--contrail", type=Path)
+    parser.add_argument("--surf-shop", type=Path)
+    parser.add_argument("--demo", type=Path)
+    parser.add_argument("--sets", type=Path)
+    parser.add_argument("--update", action="store_true")
+    parser.add_argument("--zip", type=Path)
+    args = parser.parse_args()
+    if not args.update and not (args.contrail and args.surf_shop and args.demo and args.sets):
+        parser.error("a full build needs --contrail, --surf-shop, --demo and --sets; use --update for a partial one")
+
+    if not args.update:
+        shutil.rmtree(OUT, ignore_errors=True)
+    jobs: list = []
+    if args.sets:
+        shutil.rmtree(OUT / "contrail-sets", ignore_errors=True)
+        for name in STORIES:
+            story(args.sets / name, name, jobs, folder="contrail-sets")
+    if args.demo:
+        jobs.append((lambda s, t: clip(s, t, crf=26), args.demo, OUT / "demo.mp4"))
+        jobs.append((lambda s, t: poster(s, t, 1.0), args.demo, OUT / "demo.jpg"))
+    if args.contrail:
+        contrail(args.contrail, jobs)
+    if args.surf_shop:
+        for folder, model in SURF_TAPES.items():
+            for move in SURF_MOVES:
+                source = args.surf_shop / folder / "moves" / f"{move}.mp4"
+                jobs.append((clip, source, OUT / "surf-shop" / model / f"{move}.mp4"))
 
     with ThreadPoolExecutor() as pool:
         for future in [pool.submit(job, source, target) for job, source, target in jobs]:

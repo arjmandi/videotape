@@ -2,7 +2,7 @@
 
 # Videotape
 
-Videotape is a framework for writing an app as a screenplay. You write the app's scenes in Python, its data in JSON, and how it looks in stories. A video model renders the screenplay in a story into a tape: a clip of each state of the app at rest, and a clip of each press that leads from one state to the next. People click through the tape in TapePlayer, a Mac app, as if it were the app.
+Videotape is a framework that treats the user interface as video. You design the app as user journeys: its scenes in Python, its data in JSON, and how it looks in stories. A render engine renders the screenplay in a story into a tape, and in this repository that engine is a generative video model. The tape holds a clip of each state of the app at rest, and a clip of each press that leads from one state to the next. People click through the tape in TapePlayer, a Mac app, as if it were the app.
 
 This guide builds Contrail, an app that books flights, from an empty folder. It has six parts:
 
@@ -810,6 +810,10 @@ fal bills $0.0819 for each second of a clip, and bills the prompt by the token. 
 To render with it, first add videotape's `qwen` extra, which runs Qwen3-VL-8B, the reader of the eye that runs here. In `pyproject.toml`, put `[qwen]` right after `videotape` in `dependencies`, and keep the rest of the line. So `"videotape @ git+https://github.com/arjmandi/videotape@<commit>"` becomes `"videotape[qwen] @ git+https://github.com/arjmandi/videotape@<commit>"`, and the same goes for a `file://` URL or a version, as in `"videotape[qwen]==0.1.0"`. Then run `uv sync`. Copy `.env.example` to `.env` and set `FAL_KEY` and `ANTHROPIC_API_KEY` there, and set `model = "gemini-omni-flash-1.2"` in `pyproject.toml`. `uv run videotape doctor` now says `ok` for both `VT104` lines and for `VT105`. A render without either API key stops before its first call with doctor's `VT104` and doctor's fix. `.gitignore` keeps `.env` out of git, and no videotape command prints an API key. The render stops before a call that would spend more than the cap, with `VT402`. What the tape has spent is the sum of its lines in `ledger.jsonl`, so a render run again never pays for a take twice. To go on, run the render again with a higher cap, as in `--cap-usd 400`. fal takes no seed for gemini-omni-flash-1.2, so the seed only names a take, and a render run again reuses the take of each seed as it does for any model.
 
 Two more models run on fal, with the same `FAL_KEY`, the same eye and a cap. Name one with `--model`, or set it as `model` in `pyproject.toml`. wan3.0 runs Wan 3.0 at 720p, for $0.10 a second, so $0.50 a call. minimax-h3 runs MiniMax H3 at 1344x768, for $0.06 a second, so $0.30 a call, and allows prompts of up to 7,000 characters. A tape takes the size of its model's clips, and TapePlayer's window takes the tape's shape.
+
+### Render with a 3D set
+
+The render engine is replaceable. A second engine, built for the paper as a research prototype, gives the same plan to a coding agent, which writes a procedural 3D set for each story, with a place for every scene and an object for every element. A small stage letters every word of the plan through one text function and films the set with Three.js in headless Chrome or with Blender's Cycles. It writes a tape in the same format, so TapePlayer and every check work unchanged. On Contrail, both readers read all 363 checked lines of each set tape exactly, the cut check found no cut in any of its 103 clips, filming a tape took 35 and 54 minutes on a laptop with no paid model call, and a change to one record re-rendered in 3.4 seconds. The engine is not part of the `videotape` package yet, so `videotape render` still uses a video model.
 
 ### Publish
 

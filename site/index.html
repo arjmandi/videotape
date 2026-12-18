@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Videotape: user interface as video</title>
-<meta name="description" content="Videotape writes an app as a screenplay, has one video model film every screen and every transition, and plays the film as the app.">
-<meta property="og:title" content="Videotape: user interface as video">
-<meta property="og:description" content="Write an app as a screenplay. One video model films every screen and every move between them. The film is the app.">
+<title>Videotape: treating the user interface as video</title>
+<meta name="description" content="Videotape lets you design an app as user journeys, has a replaceable render engine make every screen and transition, checks every picture against the screenplay, and ships the result as a tape that a small player runs.">
+<meta property="og:title" content="Videotape: treating the user interface as video">
+<meta property="og:description" content="Design an app as user journeys. A video model or an agent-written 3D set renders every screen and every move between them. Ship it as a tape.">
 <meta property="og:image" content="https://arjmandi.github.io/videotape/media/demo.jpg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +21,8 @@
 		aria-label="Hand-painted illustration: screenplays stream in from the left over a robot in a director's cap who writes prompts; both pour into a glowing magic box that feeds a film tape to a projector, which plays a silent film on a screen in a 1920s studio lot."></canvas>
 	<div class="title-card">
 		<p class="kicker">Videotape</p>
-		<h1>User interface as video</h1>
-		<p class="lede">Write an app as a screenplay. One video model films every screen and every move between them. A player clicks through the film, and to the person using it, the film is the app.</p>
+		<h1>The user interface, treated as video</h1>
+		<p class="lede">Design an app as user journeys in a screenplay, give it a look in prose, and ship it as a tape instead of code for every platform. A render engine makes every screen and every move between them, checks hold every picture to the screenplay's exact words, and a small player runs the tape. To the person using it, the film is the app.</p>
 		<nav class="cta">
 			<a class="button primary" href="#play">Play the demo</a>
 			<a class="button" href="https://github.com/arjmandi/videotape">Code on GitHub</a>
@@ -107,7 +107,7 @@
 			</li>
 			<li class="step">
 				<h3>Render and check</h3>
-				<p>Videotape walks every state the screenplay can reach before anything is filmed. One video model then films a still for every state and a clip for every move. Two vision-language readers from different model families read every take back, and a line passes only if both read it exactly as the screenplay wrote it.</p>
+				<p>Videotape walks every state the screenplay can reach before anything is filmed. A render engine then makes a still for every state and a clip for every move. The engine is replaceable: Contrail has been rendered by a generative video model and by 3D sets that a coding agent wrote for each look. Two vision-language readers from different model families read every picture back, and a line passes only if both read it exactly as the screenplay wrote it.</p>
 			</li>
 			<li class="step">
 				<h3>Play it anywhere video plays</h3>
@@ -133,7 +133,7 @@
 			<li>
 				<p class="tag shown">Shown</p>
 				<h3>No front end to build</h3>
-				<p>The model draws every pixel of every screen and every transition. Developers spend their time on the stories and on how they fit together to serve a purpose, not on layouts, widgets, and styling.</p>
+				<p>The render engine makes every pixel of every screen and every transition. Developers spend their time on the stories and on how they fit together to serve a purpose, not on layouts, widgets, and styling.</p>
 			</li>
 			<li>
 				<p class="tag shown">Shown</p>
@@ -173,10 +173,10 @@
 		<div class="prose">
 			<p class="reel">Reel 4</p>
 			<h2>Play Contrail</h2>
-			<p>Contrail is a demo flight-booking app: search, a date picker, flight lists, a booking, trips, and a profile with two charts. Every pixel below was drawn by one video model, gemini-omni-flash-1.2. Click the drawn buttons. Switch the story at any screen to see the same state in the other look.</p>
+			<p>Contrail is a demo flight-booking app: search, a date picker, flight lists, a booking, trips, and a profile with two charts. Click the drawn buttons. At any screen, switch the story to see the same state in the other look, or switch the render engine to see it drawn by a generative video model, gemini-omni-flash-1.2, or filmed from a 3D set that a coding agent wrote for that look.</p>
 		</div>
 
-		<div id="player" class="player" data-story="terminal">
+		<div id="player" class="player" data-story="terminal" data-engine="video">
 			<div class="screen">
 				<video class="clip" muted playsinline preload="auto"></video>
 				<img class="key" alt="Contrail's home screen" width="1280" height="720">
@@ -187,6 +187,10 @@
 				<div class="group" role="group" aria-label="Story">
 					<button data-story="terminal" aria-pressed="true">Terminal</button>
 					<button data-story="posters" aria-pressed="false">Posters</button>
+				</div>
+				<div class="group" role="group" aria-label="Render engine">
+					<button data-engine="video" aria-pressed="true">Video model</button>
+					<button data-engine="set" aria-pressed="false">3D set</button>
 				</div>
 				<div class="group">
 					<button data-act="back" disabled>Back</button>
@@ -208,7 +212,7 @@
 
 		<div class="prose">
 			<h3>The walkthrough</h3>
-			<p>The paper's supplementary video clicks through both published tapes, 2 minutes 36 seconds with no sound.</p>
+			<p>The paper's supplementary video clicks through one journey in each look with both render engines, 4 minutes 45 seconds with no sound.</p>
 		</div>
 		<video class="demo" src="media/demo.mp4" poster="media/demo.jpg" controls muted playsinline preload="none"></video>
 	</div>
@@ -218,8 +222,8 @@
 	<div class="wrap">
 		<div class="prose">
 			<p class="reel">Reel 5</p>
-			<h2>From the first slices to the final tapes</h2>
-			<p>Contrail was built in eight slices. Each design decision was settled by a paid run with a cap approved before the first call, and every take was checked. These are the takes those tests filmed.</p>
+			<h2>From the first prototype to two render engines</h2>
+			<p>Contrail was built in eight increments, and a ninth added a second render engine. Each design decision was settled by a run with a cap approved before the first paid call, and every take was checked. These are the takes those tests filmed.</p>
 		</div>
 
 		<article class="test">
@@ -276,10 +280,10 @@
 
 		<article class="test">
 			<h3>Moves: film the screen as the camera arrives</h3>
-			<p>Pinning a clip between two separately drawn pictures made 4 of 12 terminal moves travel, with 3 cuts. Drawing each screen as the last frame of the move into it, a rehearsal, made 7 of 12 travel and removed every cut. The posters story, which stays on one wall, traveled in 11 of 12 either way.</p>
+			<p>Filming a clip between two separately drawn pictures made 4 of 12 terminal moves travel, with 3 cuts. Drawing each screen as the last frame of the move into it, an approach shot, made 7 of 12 travel and removed every cut. The posters story, which stays on one wall, traveled in 11 of 12 either way.</p>
 			<div class="pair">
-				<figure><video src="media/moves-test/pinned/terminal.mp4" muted loop playsinline preload="none"></video><figcaption>Pinned between two pictures</figcaption></figure>
-				<figure><video src="media/moves-test/rehearse/terminal.mp4" muted loop playsinline preload="none"></video><figcaption>Rehearsed into the screen</figcaption></figure>
+				<figure><video src="media/moves-test/pinned/terminal.mp4" muted loop playsinline preload="none"></video><figcaption>Between two separately drawn pictures</figcaption></figure>
+				<figure><video src="media/moves-test/rehearse/terminal.mp4" muted loop playsinline preload="none"></video><figcaption>An approach shot into the screen</figcaption></figure>
 			</div>
 		</article>
 
@@ -298,6 +302,26 @@
 			</table>
 			<p>Across all four paid tests, both readers read 4,364 lines. They agreed on 76.1% being exact. On about one line in fourteen, only one of them read it exactly, so neither reader could be dropped.</p>
 		</article>
+
+		<article class="test">
+			<h3>A second render engine: 3D sets written by a coding agent</h3>
+			<p>A video model paints every picture as pixels, so it can misletter a word, let a layout drift, or cut between two screens it drew separately. The second engine removes that cause. A coding agent writes a 3D world for each story, with a place for every scene and an object for every element, and a renderer films it. Every word is lettered from the screenplay, and every move is a camera path through one world. The screenplay, the stories, the checks, and the tape format stayed exactly the same, and the same player runs both kinds of tape.</p>
+			<div class="pair">
+				<figure><img src="media/contrail/posters/keys/flight-ct-100-2026-12-11.webp" alt="A flight drawn by the video model as a 1960s travel poster" loading="lazy"><figcaption>Video model</figcaption></figure>
+				<figure><img src="media/contrail-sets/posters/keys/flight-ct-100-2026-12-11.webp" alt="The same flight filmed from the agent-written 3D set of printed posters" loading="lazy"><figcaption>3D set</figcaption></figure>
+			</div>
+			<table class="numbers">
+				<thead><tr><th scope="col"></th><th scope="col">terminal</th><th scope="col">posters</th></tr></thead>
+				<tbody>
+					<tr><th scope="row">Lines both readers read exactly, of 363: video model first take / kept take / set</th><td>305 / 360 / 363</td><td>304 / 358 / 363</td></tr>
+					<tr><th scope="row">Set transitions that cut, of 103 clips</th><td>0</td><td>0</td></tr>
+					<tr><th scope="row">Time to film a tape: set / video model</th><td>35 min / 6.5 h</td><td>54 min / 3.5 h</td></tr>
+					<tr><th scope="row">Paid calls to render a tape: set / video model</th><td>$0 / $248.87</td><td>$0 / $149.35</td></tr>
+					<tr><th scope="row">Set preferred in blind pairs: AI critics / author</th><td>12 of 20 / 7 of 10</td><td>20 of 20 / 10 of 10</td></tr>
+				</tbody>
+			</table>
+			<p>A change to the app's data re-rendered in 3.4 seconds with the set, where the video model would redraw 45 keys and 78 moves for one fare. The video model still wins on wide photographic views of a place, which the critics said made the set look like a game engine. The agent revised each set over several rounds and saw the video model's keys while building, and Claude was both a reader and a critic, so the comparison has limits that the paper spells out.</p>
+		</article>
 	</div>
 </section>
 
@@ -309,11 +333,12 @@
 		<ul>
 			<li><strong>A tape is as big as its data.</strong> Contrail's search offers six destinations and its date picker three days. Any city or any date needs states rendered on demand, which isn't built.</li>
 			<li><strong>Nothing is remembered between screens.</strong> A booking shows its confirmation but doesn't appear in Trips, because keeping it would multiply every later screen by the 18 flights.</li>
-			<li><strong>Three elements were narrowed to what the model could draw.</strong> The date picker became a row of day tiles, the charts cover June to November instead of the whole year, and the trips heading was renamed. Dense numeric elements such as line charts still defy current models.</li>
-			<li><strong>Words are not yet exact on the first take.</strong> 53% and 71% of shots passed first time, and 16 failures were accepted when the budget ran out.</li>
+			<li><strong>Three elements were narrowed to what the video model could draw.</strong> The date picker became a row of day tiles, the charts cover June to November instead of the whole year, and the trips heading was renamed. Dense numeric elements such as line charts still defy current video models. A set draws dates and charts from the data, so the set engine could undo these narrowings.</li>
+			<li><strong>The video model's words are not yet exact on the first take.</strong> 53% and 71% of shots passed first time, and 16 failures were accepted with a written reason.</li>
+			<li><strong>The sets' look was judged by few people.</strong> AI critics and the author judged the blind pairs, so the preference shows a direction, not a verdict from designers or users.</li>
 			<li><strong>Many UI components are still untried,</strong> and so far there is one app, one person marking the checks, and a player only for macOS.</li>
 		</ul>
-		<p>Still, two full tapes of 150 shots each were filmed, checked line by line against the screenplay, published, and clicked through end to end, at $149 to $249 a tape. That is the case for doing this now: the video models are already good enough to make apps this way, and the gaps have clear next steps. The next rungs are fine-tuning an open video model on the takes these tapes produced, then pre-training one for interfaces.</p>
+		<p>Still, the same screenplay became four complete tapes of 150 shots each, two from a video model at $149 to $249 a tape and two from agent-written sets with every checked word exact, all checked line by line and clicked through end to end. That is the case for doing this now: the render engines are already good enough to make apps this way, and each gap has a clear next step, from fine-tuning an open video model on these takes to sets for every look.</p>
 	</div>
 </section>
 
@@ -321,9 +346,9 @@
 	<div class="wrap prose">
 		<p class="reel">Reel 7</p>
 		<h2>The paper</h2>
-		<p class="paper-title">Videotape: An App Written as a Screenplay and Rendered, Screen by Screen, by One Video Model</p>
-		<p><a href="https://freddiespirit.com">Mohsen Arjmandi</a>. Preprint on Zenodo, November 2026. DOI <a href="https://doi.org/10.5281/zenodo.24511068">10.5281/zenodo.24511068</a>.</p>
-		<p>The paper reports every measurement on this page, the cost of each slice, how the checks were calibrated against a person's judgments, and the remedies we plan. The framework and the Contrail demo are open source under the Apache License 2.0.</p>
+		<p class="paper-title">Videotape: Treating the User Interface as Video, from User Journeys to Shipped Tapes</p>
+		<p><a href="https://freddiespirit.com">Mohsen Arjmandi</a>. The preprint on Zenodo, DOI <a href="https://doi.org/10.5281/zenodo.24511068">10.5281/zenodo.24511068</a>, is the November 2026 version, which reports the video model alone; the revised paper adds the 3D-set engine.</p>
+		<p>The paper reports every measurement on this page, the cost of each increment, how the checks were calibrated against a person's judgments, and the remedies we plan. The framework and the Contrail demo are open source under the Apache License 2.0.</p>
 		<nav class="cta">
 			<a class="button primary" href="https://zenodo.org/records/24511068">Read the paper</a>
 			<a class="button" href="https://github.com/arjmandi/videotape">Code on GitHub</a>

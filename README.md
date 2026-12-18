@@ -2,13 +2,13 @@
 
 # Videotape
 
-Videotape is a framework that delivers an app as video. You write the app as a screenplay: its screens in Python, its data in JSON, and how it looks in a story. One video model renders every screen and every transition into a tape. A player rests on the tape's frames, maps clicks to the controls drawn in them, and plays the clip of each press. To the person using it, the tape is the app.
+Videotape is a framework that treats the user interface as video. You design the app as user journeys in a screenplay: its screens in Python, its data in JSON, and how it looks in a story. A render engine renders every screen and every transition into a tape, which ships instead of code for each platform. A player rests on the tape's frames, maps clicks to the controls drawn in them, and plays the clip of each press. To the person using it, the tape is the app.
 
-The goal is video as a user interface. No HTML, widgets, or layout code draw anything. The model draws every pixel, and Videotape checks each frame against the screenplay's exact words.
+The goal is video as a user interface. No HTML, widgets, or layout code draw anything. The render engine makes every pixel, and Videotape checks each frame against the screenplay's exact words. The engine is replaceable. In this repository it is a generative video model. A second engine, 3D sets that a coding agent writes for each look, was built as a research prototype for the paper; its set tapes play in the same player, and you can switch to them on the website.
 
 This is a research prototype. It runs on macOS. The finished demo, a flight-booking app called [Contrail](examples/contrail), renders 150 shots per look, and its measured results and shortfalls are [below](#example-contrail).
 
-To click through Contrail in your browser, open the website: [arjmandi.github.io/videotape](https://arjmandi.github.io/videotape/). The paper, a preprint on Zenodo, reports every measurement: [doi:10.5281/zenodo.24511068](https://doi.org/10.5281/zenodo.24511068).
+To click through Contrail in your browser, with either render engine, open the website: [arjmandi.github.io/videotape](https://arjmandi.github.io/videotape/). The paper, "Videotape: Treating the User Interface as Video, from User Journeys to Shipped Tapes", reports every measurement. Its November 2026 preprint on Zenodo covers the video model alone: [doi:10.5281/zenodo.24511068](https://doi.org/10.5281/zenodo.24511068).
 
 - [How it works](#how-it-works)
 - [Getting started](#getting-started)
@@ -275,12 +275,12 @@ The Python suite needs ffmpeg, but no API key, and makes no paid call. The tests
 - **The player runs only on macOS.** Players for iOS, the web, and Android are the next milestone.
 - **A tape holds a finite set of states.** Every state is rendered before anyone plays it. Typed text must match one of the search's options. There is no free text, no date outside the data, and no state the screenplay doesn't reach.
 - **Nothing is kept between screens.** In Contrail, a booking shows its confirmation, but it doesn't appear in Trips afterwards.
-- **Pixels can still be wrong.** The words in `tape.json` are exact, and the checks catch most wrong pixels. The model still misdraws some lines, and a person accepts or retakes those.
+- **Pixels can still be wrong.** The words in `tape.json` are exact, and the checks catch most wrong pixels. The video model still misdraws some lines, and a person accepts or retakes those. The set engine letters every word exactly, but it is not in the `videotape` package yet.
 - **Rendering costs real money.** A full Contrail story costs $150 to $250 on fal.
 
 ## Status
 
-Videotape is in its second prototype. Prototype 1 showed that one model can draw a small app and that a player can click through it. Prototype 2 built Contrail to test the developer's path and the render of each element. The paper on the results is a preprint on [Zenodo](https://zenodo.org/records/24511068).
+Videotape is in its third prototype. Prototype 1 showed that one model can draw a small app and that a player can click through it. Prototype 2 built Contrail to test the developer's path and the render of each element. Prototype 3 rendered the same screenplay and stories with a second engine, 3D sets written by a coding agent: both readers read every checked line exactly, no checked transition cut or dissolved, and filming needed no paid model call. The paper reports both engines. Its earlier preprint is on [Zenodo](https://zenodo.org/records/24511068).
 
 ## License
 
